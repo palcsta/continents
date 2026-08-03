@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Button from 'react-bootstrap/Button'
 import Spinner from 'react-bootstrap/Spinner'
 import { MdLayersClear } from 'react-icons/md'
@@ -16,10 +16,12 @@ import SelectedFlags from './components/SelectedFlags'
 import SaveBloc from './components/SaveBloc'
 import Footer from './components/Footer'
 import { useCountry } from './context/CountryContext'
+import GameModal from './components/GameModal'
 
 import './styles/MapBottomButtons.css';
 
 const App = () => {
+  const [showGame, setShowGame] = useState(false);
   const {
     loading,
     error,
@@ -126,11 +128,13 @@ const App = () => {
               <MdLayersClear /> Clear map
             </Button>
             <SaveBloc size={mobileView ? "sm" : undefined} />
+            <Button variant="primary" onClick={() => setShowGame(true)} size={mobileView ? "sm" : undefined}>Play Game</Button>
           </IconContext.Provider>
         </div>
         
         <SelectedFlags />
         <Footer />
+        <GameModal show={showGame} onHide={() => setShowGame(false)} />
       </div>
     </div>
   );
