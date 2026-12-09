@@ -25,7 +25,7 @@ const Map3 = () => {
     
     // REST Countries UTC offsets are strings like "UTC-05:00", "UTC+12:00", "UTC+05:30"
     const match = timezoneStr.match(/UTC([+-]\d+)(:(\d+))?/);
-    if (!match) return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (!match) return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
     const hoursOffset = parseInt(match[1], 10);
     const minutesOffset = match[3] ? parseInt(match[3], 10) : 0;
@@ -34,7 +34,7 @@ const Map3 = () => {
     const offsetMs = (hoursOffset * 3600000) + (minutesOffset * 60000 * (hoursOffset < 0 ? -1 : 1));
     const localTime = new Date(utcTime + offsetMs);
 
-    return localTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return localTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   };
 
   const getBestTimezone = (c) => {
