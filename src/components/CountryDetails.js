@@ -13,6 +13,7 @@ const CountryDetails = () => {
     selectOne, 
     deselectOne, 
     mode,
+    background,
     mobileView 
   } = useCountry();
   const containerRef = useRef(null)
@@ -32,6 +33,7 @@ const CountryDetails = () => {
 
   const style = {
     display: 'grid',
+    background: background,
     border: (mobileView ? '2px solid ' : '3px solid ') + color,
     borderRadius: '10px',
     color: textColor,

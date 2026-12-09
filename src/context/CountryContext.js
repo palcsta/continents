@@ -129,6 +129,40 @@ export const CountryProvider = ({ children }) => {
     setMapColor([]);
   };
 
+  // Game state for map-based country selection
+  const [gameActive, setGameActive] = useState(false);
+  const [gameTargetId, setGameTargetId] = useState(null);
+  const [gameResult, setGameResult] = useState(null);
+
+  const startGameRound = (targetId) => {
+    setGameTargetId(targetId);
+    setGameActive(true);
+    setGameResult(null);
+    // reset selections
+    setSelected([]);
+    setMapColor([]);
+    setShowDetail(null);
+  };
+
+  const endGameRound = () => {
+    setGameActive(false);
+    setGameTargetId(null);
+    setGameResult(null);
+    // optionally clear map after round
+    clearMap();
+  };
+
+  const processMapClick = (clickedId) => {
+    if (!gameActive) return false;
+    const isCorrect = clickedId.toLowerCase() === (gameTargetId?.toLowerCase());
+    setGameResult(isCorrect);
+    if (isCorrect) {
+      setTimeout(() => {
+        endGameRound();
+      }, 1200);
+    }
+    return true;
+  };
   const value = {
     loading,
     error,

@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Image } from 'react-bootstrap';
+
+
+
+
+
+
+
+
+
+
+
+
 import allCountries from '../all.json';
 
 // Utility to pick N random distinct items from an array
@@ -49,6 +61,13 @@ const GameModal = ({ show, onHide }) => {
       ? guess === targetCountry.name.common
       : guess === targetCountry.flags.png;
     setResult(correct);
+    if (correct) {
+      // after a short delay, start a new round and clear result
+      setTimeout(() => {
+        startRound();
+        setResult(null);
+      }, 1200);
+    }
   };
 
   const toggleMode = () => {
@@ -76,12 +95,12 @@ const GameModal = ({ show, onHide }) => {
           <div className="text-center mb-3">
             <Image src={targetCountry.flags.png} alt="Country flag" fluid style={{ maxHeight: '150px' }} />
             <p className="mt-2">Which country does this flag belong to?</p>
-            <Form.Select value={guess} onChange={e => setGuess(e.target.value)}>
-              <option value="">Select country</option>
-              {options.map(c => (
-                <option key={c.cca3} value={c.name.common}>{c.name.common}</option>
-              ))}
-            </Form.Select>
+            <Form.Control as="select" value={guess} onChange={e => setGuess(e.target.value)}>
+                <option value="">Select country</option>
+                {options.map(c => (
+                  <option key={c.cca3} value={c.name.common}>{c.name.common}</option>
+                ))}
+            </Form.Control>
           </div>
         ) : (
           <div className="text-center mb-3">

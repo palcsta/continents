@@ -119,9 +119,23 @@ const App = () => {
           </a>
         </div>
 
-        <CountryDetails />
-        <Map3 />
-        
+        {/* Country details float over the map so selecting a country never shifts the map down */}
+        <div style={{ position: 'relative' }}>
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 20,
+            pointerEvents: 'none'
+          }}>
+            <div style={{ pointerEvents: 'auto' }}>
+              <CountryDetails />
+            </div>
+          </div>
+          <Map3 />
+        </div>
+
         <div className="mapButtonGroup" style={{ flexWrap: 'wrap', gap: '5px' }}>
           <IconContext.Provider value={{ size: mobileView ? "1em" : "1.25em", className: "saveButtonIcon" }}>
             <Button variant="warning" onClick={clearMap} size={mobileView ? "sm" : undefined}>

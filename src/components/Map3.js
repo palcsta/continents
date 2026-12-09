@@ -79,8 +79,8 @@ const Map3 = () => {
 
       setTooltip({
         visible: true,
-        x: event.pageX,
-        y: event.pageY,
+        x: event.clientX,
+        y: event.clientY,
         content: (
           <>
             <b>{country.name.common}</b>
@@ -93,8 +93,8 @@ const Map3 = () => {
       const name = id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       setTooltip({
         visible: true,
-        x: event.pageX,
-        y: event.pageY,
+        x: event.clientX,
+        y: event.clientY,
         content: (
           <>
             <b>{name}</b>
@@ -107,8 +107,8 @@ const Map3 = () => {
   const handleMouseMove = (event) => {
     setTooltip(prev => ({
       ...prev,
-      x: event.pageX,
-      y: event.pageY
+      x: event.clientX,
+      y: event.clientY
     }));
   };
 
@@ -178,7 +178,7 @@ const Map3 = () => {
           style={{ 
             left: tooltip.x + 10, 
             top: tooltip.y + 10,
-            position: 'absolute'
+            position: 'fixed'
           }}
         >
           {tooltip.content}
