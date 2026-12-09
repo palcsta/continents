@@ -9,6 +9,22 @@
     cursor: pointer;
 }
 
+/* Game prompt: the country whose flag must be picked ("map -> flag" rounds) */
+@keyframes gameTargetPulse {
+    0%, 100% {
+        stroke: #ffffff;
+        stroke-width: 3px;
+    }
+    50% {
+        stroke: #ffd700;
+        stroke-width: 5px;
+    }
+}
+
+.gameTarget {
+    animation: gameTargetPulse 1.1s ease-in-out infinite;
+}
+
 .map-tooltip {
     position: absolute;
     background-color: rgba(0, 0, 0, 0.85);

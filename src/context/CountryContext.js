@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useRef, useContext } from 'react';
 import { countriesService } from '../services/countriesService';
 import { relService } from '../services/relService';
 import { getBlocsService } from '../services/blocService';
@@ -101,6 +101,8 @@ export const CountryProvider = ({ children }) => {
   };
 
   const clickOne = (clickedId) => {
+    // while a game round is running the map answers the quiz instead of selecting
+    if (processMapClick(clickedId)) return;
     const lowerId = clickedId.toLowerCase();
     if (selected.includes(lowerId)) {
       if (showDetail === lowerId) setShowDetail(null);
@@ -129,38 +131,77 @@ export const CountryProvider = ({ children }) => {
     setMapColor([]);
   };
 
-  // Game state for map-based country selection
+  // ---- Guessing game ------------------------------------------------------
+  // Two directions:
+  //   'flagToMap'  -> a flag is shown, the player clicks its country on the map
+  //   'mapToFlag'  -> a country is highlighted on the map, the player picks its flag
+  const GAME_GREEN = '#2ecc71';
+  const GAME_RED = '#e74c3c';
+  const GAME_GOLD = '#f1c40f';
+
   const [gameActive, setGameActive] = useState(false);
+  const [gameMode, setGameMode] = useState('flagToMap');
   const [gameTargetId, setGameTargetId] = useState(null);
   const [gameResult, setGameResult] = useState(null);
+  const [gameLastClick, setGameLastClick] = useState(null);
+  const [gameScore, setGameScore] = useState({ correct: 0, wrong: 0 });
+  // mirror of the round in a ref, so map click handlers (which are re-attached
+  // only when colors/details change) always read the current round
+  const gameRef = useRef({ active: false, mode: 'flagToMap', target: null });
 
-  const startGameRound = (targetId) => {
-    setGameTargetId(targetId);
+  const startGameRound = (targetId, mode = 'flagToMap') => {
+    const lower = (targetId || '').toLowerCase();
+    gameRef.current = { active: true, mode, target: lower };
     setGameActive(true);
+    setGameMode(mode);
+    setGameTargetId(lower);
     setGameResult(null);
-    // reset selections
+    setGameLastClick(null);
+    // every round starts from a clean map
     setSelected([]);
-    setMapColor([]);
     setShowDetail(null);
+    // in "map -> flag" rounds the target country is painted gold as the prompt
+    setMapColor(mode === 'mapToFlag' && lower ? [{ id: lower, color: GAME_GOLD }] : []);
   };
 
   const endGameRound = () => {
+    gameRef.current = { ...gameRef.current, active: false, target: null };
     setGameActive(false);
     setGameTargetId(null);
     setGameResult(null);
-    // optionally clear map after round
+    setGameLastClick(null);
     clearMap();
   };
 
-  const processMapClick = (clickedId) => {
-    if (!gameActive) return false;
-    const isCorrect = clickedId.toLowerCase() === (gameTargetId?.toLowerCase());
+  const answerGame = (isCorrect, paintId) => {
     setGameResult(isCorrect);
-    if (isCorrect) {
-      setTimeout(() => {
-        endGameRound();
-      }, 1200);
+    setGameScore(s => ({
+      correct: s.correct + (isCorrect ? 1 : 0),
+      wrong: s.wrong + (isCorrect ? 0 : 1)
+    }));
+    if (paintId) {
+      setMapColor(prev => [
+        ...prev.filter(c => c.id !== paintId),
+        { id: paintId, color: isCorrect ? GAME_GREEN : GAME_RED }
+      ]);
+      // reveal the country (name, flag, facts) once it has been found
+      if (isCorrect) setShowDetail(paintId);
     }
+    return isCorrect;
+  };
+
+  // returns true when a click was consumed by the game (i.e. normal map
+  // selection must be skipped)
+  const processMapClick = (clickedId) => {
+    if (!gameRef.current.active) return false;
+    const id = (clickedId || '').toLowerCase();
+    // oceans/seas are never answers and must not be painted
+    if (id.length !== 2) return true;
+    if (gameRef.current.mode === 'flagToMap') {
+      setGameLastClick(id);
+      answerGame(id === gameRef.current.target, id);
+    }
+    // in 'mapToFlag' rounds the map only displays the prompt, answers are flags
     return true;
   };
   const value = {
@@ -185,6 +226,16 @@ export const CountryProvider = ({ children }) => {
     deselectOne,
     selectMany,
     clickOne,
+    gameActive,
+    gameMode,
+    gameTargetId,
+    gameResult,
+    gameLastClick,
+    gameScore,
+    startGameRound,
+    endGameRound,
+    answerGame,
+    processMapClick,
     changeMode,
     toggleMobileView,
     clearMap,

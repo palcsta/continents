@@ -4,7 +4,7 @@ import { useCountry } from "../context/CountryContext";
 
 
 const Map3 = () => {
-  const { countries, mapColor, showDetail, clickOne, mode: appMode, mobileView } = useCountry();
+  const { countries, mapColor, showDetail, clickOne, mode: appMode, mobileView, gameActive, gameMode, gameTargetId } = useCountry();
   let svgRef = useRef(null);
   
   // Base fills per theme:
@@ -145,6 +145,11 @@ const Map3 = () => {
         c.style.stroke = "";
         c.style.strokeWidth = "";
       }
+
+      // Game prompt ("map -> flag"): pulse the country the player must identify
+      const isGameTarget = gameActive && gameMode === 'mapToFlag' &&
+        c.id === gameTargetId && c.getAttribute('data-type') !== 'ocean';
+      c.classList.toggle('gameTarget', isGameTarget);
     });
   };
 
@@ -152,7 +157,7 @@ const Map3 = () => {
 
   useEffect(() => {
     updateElements();
-  }, [mapColor, landBaseColor, oceanColor, countries, showDetail]);
+  }, [mapColor, landBaseColor, oceanColor, countries, showDetail, gameActive, gameMode, gameTargetId]);
 
   useEffect(() => {
     if (mobileView && wrapperRef.current) {
