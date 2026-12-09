@@ -119,22 +119,38 @@ const App = () => {
           </a>
         </div>
 
-        {/* Country details float over the map so selecting a country never shifts the map down */}
-        <div style={{ position: 'relative' }}>
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 20,
-            pointerEvents: 'none'
-          }}>
-            <div style={{ pointerEvents: 'auto' }}>
-              <CountryDetails />
+        {/* Country details float over the open ocean (bottom-left South Pacific /
+            Southern Ocean) so selecting a country never shifts the map and never
+            covers any country. On mobile the map scrolls horizontally, so the
+            details are placed under the map instead (still no shift). */}
+        <div id="map-area" style={{ position: 'relative' }}>
+          {!mobileView && (
+            <div style={{
+              position: 'absolute',
+              left: '0.5%',
+              top: '68%',
+              width: '23%',
+              bottom: 0,
+              zIndex: 20,
+              pointerEvents: 'none'
+            }}>
+              <div id="country-details" style={{
+                pointerEvents: 'auto',
+                maxHeight: '100%',
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch'
+              }}>
+                <CountryDetails />
+              </div>
             </div>
-          </div>
+          )}
           <Map3 />
         </div>
+        {mobileView && (
+          <div id="country-details">
+            <CountryDetails />
+          </div>
+        )}
 
         <div className="mapButtonGroup" style={{ flexWrap: 'wrap', gap: '5px' }}>
           <IconContext.Provider value={{ size: mobileView ? "1em" : "1.25em", className: "saveButtonIcon" }}>

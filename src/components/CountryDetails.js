@@ -48,7 +48,8 @@ const CountryDetails = () => {
   const flagStyle = {
     border: '1px solid ' + (mode ? '#333' : '#eee'),
     borderRadius: '4px',
-    maxWidth: mobileView ? '72px' : '160px',
+    // scale the images to the (possibly narrow) ocean-overlay card so they never overflow it
+    maxWidth: mobileView ? '72px' : Math.min(160, Math.max(90, Math.round(layoutWidth * 0.42))) + 'px',
     maxHeight: mobileView ? '48px' : '96px',
     width: 'auto',
     height: 'auto',
@@ -57,7 +58,7 @@ const CountryDetails = () => {
   }
 
   const coaStyle = {
-    maxWidth: mobileView ? '36px' : '72px',
+    maxWidth: mobileView ? '36px' : Math.min(72, Math.max(40, Math.round(layoutWidth * 0.24))) + 'px',
     maxHeight: mobileView ? '36px' : '72px',
     width: 'auto',
     height: 'auto',
@@ -212,7 +213,7 @@ const CountryDetails = () => {
       gap: mobileView ? '6px' : '12px',
       alignItems: 'center',
       justifyContent: assetsBesideTitle ? 'flex-start' : 'center',
-      flexWrap: 'nowrap'
+      flexWrap: 'wrap'
     }
     const factsGridStyle = {
       display: 'grid',
@@ -237,7 +238,7 @@ const CountryDetails = () => {
     }
     const biggerCoaStyle = {
       ...coaStyle,
-      maxWidth: mobileView ? '56px' : '96px',
+      maxWidth: mobileView ? '56px' : Math.min(96, Math.max(48, Math.round(layoutWidth * 0.28))) + 'px',
       maxHeight: mobileView ? '56px' : '96px'
     }
 

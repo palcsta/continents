@@ -60,7 +60,12 @@ const SelectedFlags = () => {
         }} >
           <p onClick={() => {
             setShowDetail(x.cca2.toLowerCase());
-            window.scrollTo({ top: 95, behavior: 'smooth' });
+            // the details card now floats over the map (or sits just below it),
+            // so bring it into view instead of scrolling to a fixed offset
+            setTimeout(() => {
+              const target = document.getElementById('country-details') || document.getElementById('map-area');
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
           }}>
             {x.name.common + " " + x.flag} 
           </p>

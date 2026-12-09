@@ -219,7 +219,9 @@ const Map3 = () => {
         </rect>
 
         {/* Compass */}
-        <g transform="translate(80, 620) scale(0.6)" style={{ pointerEvents: 'none' }}>
+        {/* Compass moved up into the North Pacific so the details card (bottom-left
+            ocean overlay) doesn't cover it */}
+        <g transform="translate(75, 470) scale(0.6)" style={{ pointerEvents: 'none' }}>
           <circle cx="0" cy="0" r="45" fill="none" stroke={appMode ? "#333" : "#eee"} strokeWidth="1" opacity="0.3" />
           <circle cx="0" cy="0" r="40" fill="none" stroke={appMode ? "#333" : "#eee"} strokeWidth="2" opacity="0.5" />
           
